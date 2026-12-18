@@ -3,6 +3,7 @@ import express from "express"
 import dotenv from "dotenv";
 import cors from "cors";
 import path from "path";
+import { fileURLToPath } from "url";
 
 import notesRoutes from "./routes/notesRoutes.js"
 import { connectDB } from "./config/db.js";
@@ -14,8 +15,9 @@ dotenv.config();
 const app = express()
 const PORT = process.env.PORT || 5001;
 
-//for combining two domains
-const __dirname = path.resolve()
+// Resolve paths from this file instead of relying on Render's working directory.
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.resolve(path.dirname(__filename), "../..");
 
 //middleware
 if (process.env.NODE_ENV !== "production") {
@@ -24,6 +26,11 @@ if (process.env.NODE_ENV !== "production") {
     }));
 }
 app.use(express.json()); //this middleware will parse json bodies: req.body
+
+app.get("/health", (_, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 app.use(rateLimiter);
 
 app.use("/api/notes", notesRoutes);
@@ -33,7 +40,7 @@ app.use("/api/notes", notesRoutes);
 // app.get("*", (req,res) => {
 //     res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
 // });
-if (process.env.NODE_ENV == "production") {
+if (process.env.NODE_ENV === "production") {
     app.use(express.static(path.join(__dirname, "../frontend/dist")));
     app.get("*", (req, res) => {
         res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
