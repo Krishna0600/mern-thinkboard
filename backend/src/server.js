@@ -3,6 +3,7 @@ import express from "express"
 import dotenv from "dotenv";
 import cors from "cors";
 import path from "path";
+import { existsSync } from "fs";
 import { fileURLToPath } from "url";
 
 import notesRoutes from "./routes/notesRoutes.js"
@@ -18,6 +19,7 @@ const PORT = process.env.PORT || 5001;
 // Resolve paths from this file instead of relying on Render's working directory.
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.resolve(path.dirname(__filename), "../..");
+const frontendDist = path.join(__dirname, "frontend", "dist");
 
 //middleware
 if (process.env.NODE_ENV !== "production") {
@@ -40,10 +42,10 @@ app.use("/api/notes", notesRoutes);
 // app.get("*", (req,res) => {
 //     res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
 // });
-if (process.env.NODE_ENV === "production") {
-    app.use(express.static(path.join(__dirname, "../frontend/dist")));
+if (process.env.NODE_ENV === "production" || existsSync(frontendDist)) {
+    app.use(express.static(frontendDist));
     app.get("*", (req, res) => {
-        res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
+        res.sendFile(path.join(frontendDist, "index.html"));
     });
 }
 
