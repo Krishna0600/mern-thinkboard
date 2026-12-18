@@ -14,8 +14,10 @@ const rateLimiter = async (req, res, next) => {
 
         next();
     }catch (error) {
-        console.log("Rate Limit Error", error);
-        next(error);
+        // Keep the app available if Upstash is temporarily unreachable.
+        // Rate limiting is a protective feature, not a dependency for note CRUD.
+        console.warn("Rate limiter unavailable; continuing without rate limiting", error);
+        next();
     }
 }
 
